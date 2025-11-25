@@ -1,0 +1,148 @@
+      <!DOCTYPE html>
+<html>
+<head>
+    <title>Flight Login & Booking</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom right, #89cff0, #dff6ff);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: #f5faff;
+            padding: 25px;
+            width: 400px;
+            border-radius: 15px;
+            box-shadow: 0px 0px 15px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        input, select {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        .btn {
+            width: 95%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover { background:#0056b3; }
+        .result-box {
+            background: #e8f4ff;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        #bookingPage, #summaryPage { display: none; }
+        .logout-btn {
+            background: #dc3545;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="container" id="loginPage">
+    <h2>Flight Login</h2>
+    <input type="text" id="user" placeholder="Enter Username" required>
+    <input type="password" id="pass" placeholder="Enter Password" required>
+    <button class="btn" onclick="login()">Login</button>
+</div>
+
+<!-- BOOKING PAGE -->
+<div class="container" id="bookingPage">
+    <h2>Flight Booking</h2>
+
+    <label>Select Seat Type:</label>
+    <select id="seatType" onchange="updateBasePrice()">
+        <option value="5000">Economy – ₹5000</option>
+        <option value="7500">Premium Economy – ₹7500</option>
+        <option value="15000">Business – ₹15000</option>
+        <option value="25000">First Class – ₹25000</option>
+    </select>
+
+    <label>Passengers:</label>
+    <input type="number" id="passengers" min="1" value="1" />
+
+    <label>Base Price:</label>
+    <input type="text" id="basePrice" readonly>
+
+    <label>Tax (18% fixed):</label>
+    <input type="text" value="18%" readonly>
+
+    <button class="btn" onclick="calculateFare()">Calculate Fare</button>
+    <button class="btn logout-btn" onclick="logout()">Logout</button>
+
+    <div class="result-box" id="result">Total Fare: ₹0</div>
+</div>
+
+<!-- SUMMARY PAGE -->
+<div class="container" id="summaryPage">
+    <h2>Booking Summary</h2>
+    <div id="summaryDetails" style="text-align:left; font-size:16px; line-height:1.6;"></div>
+    <button class="btn" onclick="goBack()">Back to Booking</button>
+    <button class="btn logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<script>
+function login() {
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("bookingPage").style.display = "block";
+    updateBasePrice();
+}
+
+function logout() {
+    document.getElementById("bookingPage").style.display = "none";
+    document.getElementById("summaryPage").style.display = "none";
+    document.getElementById("loginPage").style.display = "block";
+}
+
+function updateBasePrice() {
+    document.getElementById("basePrice").value = document.getElementById("seatType").value;
+}
+
+function calculateFare() {
+    let base = parseFloat(document.getElementById("seatType").value);
+    let passengers = parseInt(document.getElementById("passengers").value);
+    let tax = 18;
+
+    let totalBase = base * passengers;
+    let taxAmount = (totalBase * tax) / 100;
+    let totalFare = totalBase + taxAmount;
+
+    document.getElementById("result").innerText = "Total Fare: ₹" + totalFare;
+
+    document.getElementById("summaryDetails").innerHTML = `
+        <b>Seat Type:</b> ${document.getElementById("seatType").options[document.getElementById("seatType").selectedIndex].text}<br>
+        <b>Base Price:</b> ₹${base}<br>
+        <b>Passengers:</b> ${passengers}<br>
+        <b>Tax:</b> 18%<br>
+        <b>Total Fare:</b> ₹${totalFare}
+    `;
+
+    document.getElementById("bookingPage").style.display = "none";
+    document.getElementById("summaryPage").style.display = "block";
+}
+
+function goBack() {
+    document.getElementById("summaryPage").style.display = "none";
+    document.getElementById("bookingPage").style.display = "block";
+}
+</script>
+
+</body>
+</html>
